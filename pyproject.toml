@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "security-scanner"
+version = "0.1.0"
+description = "AI-powered security vulnerability scanner using Google Gemini"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Gino", email = "georginiolouis@gmail.com" }
+]
+license = { text = "MIT" }
+keywords = ["security", "vulnerability", "scanner", "ai", "gemini", "sast"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Security",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "typer>=0.12.0",
+    "google-generativeai>=0.8.0",
+    "colorama>=0.4.6",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-mock>=3.12.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.5.0",
+]
+
+[project.scripts]
+security-scanner = "security_scanner.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/security_scanner"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short"
