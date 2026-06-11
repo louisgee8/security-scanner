@@ -6,7 +6,6 @@ and stdout/stderr without spawning a subprocess.
 
 from pathlib import Path
 
-import pytest
 from typer.testing import CliRunner
 
 from security_scanner.cli import app

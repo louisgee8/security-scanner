@@ -15,9 +15,7 @@ from security_scanner.formatter import SEVERITY_COLORS, colorize_severities
         ("LOW", f"{Fore.GREEN}"),
     ],
 )
-def test_colorize_injects_ansi_codes_per_severity(
-    severity: str, expected_color: str
-) -> None:
+def test_colorize_injects_ansi_codes_per_severity(severity: str, expected_color: str) -> None:
     """Each severity label gets the expected ANSI color prefix."""
     text = f"SEVERITY: {severity}\nrest of report"
     result = colorize_severities(text)

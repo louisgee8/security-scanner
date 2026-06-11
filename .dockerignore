@@ -1,0 +1,24 @@
+# Secrets must never enter the build context.
+.env
+*.env
+
+# Local virtualenv and caches: rebuilt inside the image, bloat the context.
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts.
+dist/
+build/
+*.egg-info/
+
+# VCS and OS cruft.
+.git/
+.gitignore
+.DS_Store
+
+# Tests aren't needed to run the scanner in production.
+tests/
