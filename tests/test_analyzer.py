@@ -38,29 +38,27 @@ def test_analyze_code_returns_response_text(
 ) -> None:
     """Happy path: analyzer returns the mocked Gemini response verbatim."""
     fake_response = MagicMock(text=mock_gemini_response)
-    fake_model = MagicMock()
-    fake_model.generate_content.return_value = fake_response
+    fake_client = MagicMock()
+    fake_client.models.generate_content.return_value = fake_response
     mocker.patch(
-        "security_scanner.analyzer.genai.GenerativeModel",
-        return_value=fake_model,
+        "security_scanner.analyzer.genai.Client",
+        return_value=fake_client,
     )
-    mocker.patch("security_scanner.analyzer.genai.configure")
 
     result = analyze_code("def foo(): pass")
 
     assert result == mock_gemini_response
-    fake_model.generate_content.assert_called_once()
+    fake_client.models.generate_content.assert_called_once()
 
 
 def test_analyze_code_wraps_sdk_errors(fake_api_key: str, mocker) -> None:
     """SDK exceptions should be re-raised as AnalysisError."""
-    fake_model = MagicMock()
-    fake_model.generate_content.side_effect = RuntimeError("network down")
+    fake_client = MagicMock()
+    fake_client.models.generate_content.side_effect = RuntimeError("network down")
     mocker.patch(
-        "security_scanner.analyzer.genai.GenerativeModel",
-        return_value=fake_model,
+        "security_scanner.analyzer.genai.Client",
+        return_value=fake_client,
     )
-    mocker.patch("security_scanner.analyzer.genai.configure")
 
     with pytest.raises(AnalysisError, match="network down"):
         analyze_code("def foo(): pass")
@@ -69,13 +67,12 @@ def test_analyze_code_wraps_sdk_errors(fake_api_key: str, mocker) -> None:
 def test_analyze_code_raises_on_empty_response(fake_api_key: str, mocker) -> None:
     """If Gemini returns no text, we should fail loudly, not silently."""
     fake_response = MagicMock(text="")
-    fake_model = MagicMock()
-    fake_model.generate_content.return_value = fake_response
+    fake_client = MagicMock()
+    fake_client.models.generate_content.return_value = fake_response
     mocker.patch(
-        "security_scanner.analyzer.genai.GenerativeModel",
-        return_value=fake_model,
+        "security_scanner.analyzer.genai.Client",
+        return_value=fake_client,
     )
-    mocker.patch("security_scanner.analyzer.genai.configure")
 
     with pytest.raises(AnalysisError, match="empty response"):
         analyze_code("def foo(): pass")
