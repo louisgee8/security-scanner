@@ -4,7 +4,7 @@ Pure-ish: takes source code as a string, returns the model's analysis as a strin
 No file I/O, no printing. The CLI layer handles that.
 """
 
-import google.generativeai as genai
+from google import genai
 
 from security_scanner.config import get_api_key, get_model_name
 
@@ -30,14 +30,13 @@ class AnalysisError(RuntimeError):
     """Raised when the Gemini call fails or returns unusable output."""
 
 
-def _build_model() -> genai.GenerativeModel:
-    """Configure the SDK and return a model instance.
+def _build_client() -> genai.Client:
+    """Build and return a Gemini API client.
 
     Done lazily (at call time, not import time) so tests and tools that import
     the package without an API key set don't crash on import.
     """
-    genai.configure(api_key=get_api_key())
-    return genai.GenerativeModel(get_model_name())
+    return genai.Client(api_key=get_api_key())
 
 
 def analyze_code(code: str) -> str:
@@ -55,9 +54,12 @@ def analyze_code(code: str) -> str:
     if not code.strip():
         raise AnalysisError("Cannot analyze empty source code.")
 
-    model = _build_model()
+    client = _build_client()
     try:
-        response = model.generate_content(SECURITY_PROMPT.format(code=code))
+        response = client.models.generate_content(
+            model=get_model_name(),
+            contents=SECURITY_PROMPT.format(code=code),
+        )
     except Exception as exc:
         raise AnalysisError(f"Gemini API call failed: {exc}") from exc
 
